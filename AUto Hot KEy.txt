@@ -1,0 +1,44 @@
+#Requires AutoHotkey v2.0
+
+global isFullScreen := false
+global savedStyle := 0
+global savedX := 0, savedY := 0, savedW := 0, savedH := 0
+
+F11:: {
+    global isFullScreen, savedStyle, savedX, savedY, savedW, savedH
+    active_id := WinGetID("A")
+
+    if (isFullScreen) {
+        ; --- RESTORE EXACT PREVIOUS STATE ---
+        WinSetStyle(savedStyle, active_id)    ; Reapply the exact original styles
+        WinSetAlwaysOnTop(false, active_id)   ; Remove Always On Top
+        
+        ; Move it back exactly where it was before you pressed F11
+        WinMove(savedX, savedY, savedW, savedH, active_id) 
+        
+        ; Force Windows to refresh the graphics so the title bar doesn't glitch
+        WinRedraw(active_id)
+        
+        isFullScreen := false
+    } else {
+        ; --- SAVE CURRENT STATE ---
+        ; Take a snapshot of styles and position before altering them
+        savedStyle := WinGetStyle(active_id)
+        WinGetPos(&savedX, &savedY, &savedW, &savedH, active_id)
+        
+        ; --- APPLY YOUR FULLSCREEN OVERSCAN ---
+        WinSetStyle("-0x00C00000", active_id)   ; Remove title bar
+        WinSetStyle("-0x00040000", active_id)   ; Remove thick frame
+        
+        WinSetAlwaysOnTop(true, active_id)
+
+        ; Your custom negative offsets and dimensions
+        targetX := -85
+        targetY := -63
+        targetW := 2090
+        targetH := 2000
+
+        WinMove(targetX, targetY, targetW, targetH, active_id)
+        isFullScreen := true
+    }
+}
